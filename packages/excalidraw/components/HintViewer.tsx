@@ -15,12 +15,14 @@ import { isNodeInFlowchart } from "@excalidraw/element";
 
 import type { EditorInterface } from "@excalidraw/common";
 
+import { useAtomValue } from "../editor-jotai";
 import { t } from "../i18n";
 import { getShortcutKey } from "../shortcut";
 import { isEraserActive } from "../appState";
 import { isGridModeEnabled } from "../snapping";
 
 import { isSelectionLikeTool } from "../appState";
+import { textSuggestionAtom } from "../wysiwyg/textSuggestion";
 
 import "./HintViewer.scss";
 
@@ -44,7 +46,11 @@ const getHints = ({
   editorInterface,
   app,
   altHeld,
-}: HintViewerProps & { altHeld: boolean }): null | string | string[] => {
+  hasTextSuggestion,
+}: HintViewerProps & {
+  altHeld: boolean;
+  hasTextSuggestion: boolean;
+}): null | string | string[] => {
   const { activeTool, isResizing, isRotating, lastPointerDownWith } = appState;
   const multiMode = appState.multiElement !== null;
 
@@ -182,6 +188,15 @@ const getHints = ({
       shortcut_1: getTaggedShortcutKey("Escape"),
       shortcut_2: getTaggedShortcutKey(["CtrlOrCmd", "Enter"]),
     });
+    // (what Tab does while a suggestion shows, instead of indenting)
+    if (hasTextSuggestion) {
+      return [
+        finishEditing,
+        t("hints.acceptTextSuggestion", {
+          shortcut: getTaggedShortcutKey("Tab"),
+        }),
+      ];
+    }
     // (a label follows its container)
     return appState.editingTextElement.containerId
       ? finishEditing
@@ -307,6 +322,7 @@ export const HintViewer = ({
   app,
 }: HintViewerProps) => {
   const altHeld = app.modifiers.useHeld("alt");
+  const hasTextSuggestion = useAtomValue(textSuggestionAtom);
 
   if (!appState.showHints) {
     return null;
@@ -318,6 +334,7 @@ export const HintViewer = ({
     editorInterface,
     app,
     altHeld,
+    hasTextSuggestion,
   });
 
   if (!hints) {
