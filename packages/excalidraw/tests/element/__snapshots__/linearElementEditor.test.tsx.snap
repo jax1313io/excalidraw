@@ -14,6 +14,7 @@ easy"
 
 exports[`Test Linear Elements > Test bound text element > should match styles for text editor 1`] = `
 <textarea
+  aria-autocomplete="inline"
   class="excalidraw-wysiwyg"
   data-type="wysiwyg"
   dir="auto"

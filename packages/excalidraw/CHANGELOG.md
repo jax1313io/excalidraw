@@ -13,6 +13,13 @@ Please add the latest change on the top under the correct section.
 
 ## Unreleased
 
+### Word suggestions while editing text (2026-12-12)
+
+- While a text is edited, the rest of a word that's already on the canvas is suggested after the caret: faded, in the text's own font, color and rotation. <kbd>Tab</kbd> takes it, written as it is on the canvas. Every other key does what it did, and <kbd>Tab</kbd> still indents when nothing is suggested.
+- A suggestion completes the word the caret is at the end of, from its second letter, with the words of three letters or more in the scene's other texts: the most frequent one. Accents never matter, and case only once what's typed has a capital in it.
+- There's a suggestion only where nothing follows the caret on its line, and none on a right-to-left line or while an input method composes. In a label, or a text with a set width, one that runs past the end of its line is cut short with an ellipsis, and there's none where too little of it would show.
+- While a suggestion shows, the hint says that <kbd>Tab</kbd> accepts it, and screen readers announce it (the editor has `aria-autocomplete="inline"`).
+
 ### Ellipse arcs: an ellipse can be cut down to a wedge (2026-12-03)
 
 - `ellipse` elements have a new `arc: { start, sweep } | null` property. With an arc, only the wedge between the ellipse's centre and that arc is drawn: `start` is where the arc begins, clockwise from 3 o'clock, and `sweep` how far it runs, both in radians and as the ellipse's parametric angles (as in `CanvasRenderingContext2D.ellipse`). `null` is the whole ellipse. The element's `x`, `y`, `width` and `height` stay those of the whole ellipse, so the wedges of one pie share a box.

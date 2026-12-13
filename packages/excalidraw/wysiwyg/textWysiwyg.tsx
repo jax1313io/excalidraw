@@ -84,6 +84,8 @@ import {
   actionZoomOut,
 } from "../actions/actionCanvas";
 
+import { createTextSuggestion } from "./textSuggestion";
+
 import type { ParsedDataTranferList } from "../clipboard";
 
 import type App from "../components/App";
@@ -375,6 +377,7 @@ export const textWysiwyg = ({
     currentTextLayout.font !== getFontString(updatedTextElement);
 
   let LAST_THEME = app.state.theme;
+  let textSuggestion: ReturnType<typeof createTextSuggestion> | null = null;
 
   const updateWysiwygStyle = () => {
     LAST_THEME = app.state.theme;
@@ -587,6 +590,7 @@ export const textWysiwyg = ({
 
       app.scene.mutateElement(updatedTextElement, { x: coordX, y: coordY });
     }
+    textSuggestion?.update();
   };
 
   const editable = ownerDocument.createElement("textarea");
@@ -629,6 +633,14 @@ export const textWysiwyg = ({
     boxSizing: "content-box",
   });
   editable.value = element.originalText;
+  textSuggestion =
+    editorBox &&
+    createTextSuggestion({
+      app,
+      editable,
+      editorBox,
+      editedElementId: element.id,
+    });
   updateWysiwygStyle();
 
   const getCaretIndexFromInitialSceneCoords = () => {
@@ -940,6 +952,7 @@ export const textWysiwyg = ({
         editable.selectionEnd = selectionStart;
       }
       onChange(editable.value);
+      textSuggestion?.update();
       // once the update, and any scroll it made (see
       // AppText.handleTextWysiwyg), is in the app's state
       queueMicrotask(followCaretFromUnderPanels);
@@ -947,6 +960,9 @@ export const textWysiwyg = ({
   }
 
   editable.onkeydown = (event) => {
+    if (textSuggestion?.onKeyDown(event)) {
+      return;
+    }
     if (!event.shiftKey && actionZoomIn.keyTest(event)) {
       event.preventDefault();
       app.actionManager.executeAction(
@@ -1229,6 +1245,7 @@ export const textWysiwyg = ({
     editable.onblur = null;
     editable.oninput = null;
     editable.onkeydown = null;
+    textSuggestion?.destroy();
 
     if (observer) {
       observer.disconnect();
